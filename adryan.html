@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Relógio da Vida</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Meu Relógio da Vida</h1>
+        <p>Data de Nascimento: <strong>26/08/2009</strong></p>
+
+        <div class="card passed-time">
+            <h2>Tempo de Vida Passado</h2>
+            <div id="tempo-passado" class="time-display">
+                <span id="anos-vividos">00</span> anos, 
+                <span id="meses-vividos">00</span> meses, 
+                <span id="dias-vividos">00</span> dias
+            </div>
+        </div>
+
+        <div class="card countdown">
+            <h2>Próximo Aniversário</h2>
+            <div id="contagem-regressiva" class="time-display">
+                <span id="dias-restantes">00</span> dias, 
+                <span id="horas-restantes">00</span> horas, 
+                <span id="minutos-restantes">00</span> minutos, 
+                <span id="segundos-restantes">00</span> segundos
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+body {
+    font-family: 'Arial', sans-serif;
+    background-color: #f4f4f9;
+    color: #333;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.container {
+    background-color: #fff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    max-width: 600px;
+    width: 90%;
+}
+
+h1 {
+    color: #2c3e50;
+    margin-bottom: 5px;
+}
+
+p {
+    margin-bottom: 25px;
+    font-size: 1.1em;
+    color: #555;
+}
+
+.card {
+    border: 1px solid #ddd;
+    padding: 20px;
+    margin-top: 20px;
+    border-radius: 8px;
+}
+
+.passed-time {
+    background-color: #e8f8f5; /* Verde-água claro */
+    border-left: 5px solid #1abc9c;
+}
+
+.countdown {
+    background-color: #f8f9e8; /* Amarelo claro */
+    border-left: 5px solid #f39c12;
+}
+
+h2 {
+    color: #34495e;
+    margin-top: 0;
+    font-size: 1.5em;
+}
+
+.time-display {
+    font-size: 1.8em;
+    font-weight: bold;
+    margin: 15px 0;
+    color: #2c3e50;
+    display: block;
+}
+
+.time-display span {
+    font-size: 1.5em; /* Aumenta o tamanho dos números */
+    color: #c0392b; /* Cor de destaque para os números */
+    margin: 0 5px;
+}
+document.addEventListener('DOMContentLoaded', () => {
+    // Sua data de nascimento: 26 de Agosto de 2009
+    const dataNascimento = new Date('2009-08-26T00:00:00');
+    
+    // Elementos DOM para atualização
+    const anosVividosSpan = document.getElementById('anos-vividos');
+    const mesesVividosSpan = document.getElementById('meses-vividos');
+    const diasVividosSpan = document.getElementById('dias-vividos');
+    
+    const diasRestantesSpan = document.getElementById('dias-restantes');
+    const horasRestantesSpan = document.getElementById('horas-restantes');
+    const minutosRestantesSpan = document.getElementById('minutos-restantes');
+    const segundosRestantesSpan = document.getElementById('segundos-restantes');
+
+    function calcularTempo() {
+        const agora = new Date();
+        
+        // --- CÁLCULO DO TEMPO PASSADO (ANOS, MESES, DIAS) ---
+        
+        // Diferença em milissegundos
+        let diffMs = agora - dataNascimento;
+        
+        // Cáculo aproximado de anos, meses e dias vividos
+        let anos = agora.getFullYear() - dataNascimento.getFullYear();
+        let meses = agora.getMonth() - dataNascimento.getMonth();
+        let dias = agora.getDate() - dataNascimento.getDate();
+
+        // Ajuste se ainda não fez aniversário no ano atual
+        if (meses < 0 || (meses === 0 && dias < 0)) {
+            anos--;
+            meses += 12; // Transforma o mês negativo em positivo (ex: -2 meses -> 10 meses)
+        }
+
+        // Ajuste para o dia
+        if (dias < 0) {
+            // Pega o número de dias do mês anterior
+            const dataAux = new Date(agora.getFullYear(), agora.getMonth(), 0);
+            dias += dataAux.getDate();
+            meses--;
+        }
+
+        // Formata os números para ter sempre 2 dígitos (opcional, mas fica mais bonito)
+        const formatarNumero = (num) => String(num).padStart(2, '0');
+
+        anosVividosSpan.textContent = formatarNumero(anos);
+        mesesVividosSpan.textContent = formatarNumero(meses);
+        diasVividosSpan.textContent = formatarNumero(dias);
+
+
+        // --- CÁLCULO DA CONTAGEM REGRESSIVA PARA O PRÓXIMO ANIVERSÁRIO ---
+
+        // Define a data do próximo aniversário
+        let proximoAniversario = new Date(agora.getFullYear(), dataNascimento.getMonth(), dataNascimento.getDate());
+
+        // Se o aniversário deste ano já passou, avança para o próximo ano
+        if (agora > proximoAniversario) {
+            proximoAniversario.setFullYear(agora.getFullYear() + 1);
+        }
+
+        // Diferença para o próximo aniversário em milissegundos
+        const diffAniversarioMs = proximoAniversario - agora;
+
+        // Conversões de tempo em milissegundos
+        const segundo = 1000;
+        const minuto = segundo * 60;
+        const hora = minuto * 60;
+        const dia = hora * 24;
+
+        // Cáculo dos dias, horas, minutos e segundos restantes
+        const diasRestantes = Math.floor(diffAniversarioMs / dia);
+        const horasRestantes = Math.floor((diffAniversarioMs % dia) / hora);
+        const minutosRestantes = Math.floor((diffAniversarioMs % hora) / minuto);
+        const segundosRestantes = Math.floor((diffAniversarioMs % minuto) / segundo);
+        
+        // Atualiza o DOM
+        diasRestantesSpan.textContent = formatarNumero(diasRestantes);
+        horasRestantesSpan.textContent = formatarNumero(horasRestantes);
+        minutosRestantesSpan.textContent = formatarNumero(minutosRestantes);
+        segundosRestantesSpan.textContent = formatarNumero(segundosRestantes);
+    }
+
+    // Executa a função imediatamente e depois a cada 1 segundo (1000ms)
+    calcularTempo();
+    setInterval(calcularTempo, 1000);
+});
